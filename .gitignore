@@ -1,7 +1,11 @@
 .env
 .env.*
 !.env.example
+backend/src/main/resources/application-local.yml
+!backend/src/main/resources/application-local.yml.example
 node_modules/
 dist/
 target/
 *.log
+.DS_Store
+cookies.txt

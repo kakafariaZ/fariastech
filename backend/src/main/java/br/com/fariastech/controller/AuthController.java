@@ -1,7 +1,9 @@
 package br.com.fariastech.controller;
 
 import br.com.fariastech.repository.UsuarioRepository;
+import br.com.fariastech.security.LoginRateLimiter;
 import br.com.fariastech.security.SecurityConfig;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.*;
 import java.util.Map;
 import org.springframework.http.*;
@@ -18,17 +20,31 @@ public class AuthController {
   private final UsuarioRepository repo;
   private final PasswordEncoder senhas;
   private final JwtEncoder jwt;
+  private final LoginRateLimiter rateLimiter;
 
-  AuthController(UsuarioRepository repo, PasswordEncoder senhas, JwtEncoder jwt) {
-    this.repo = repo; this.senhas = senhas; this.jwt = jwt;
+  AuthController(UsuarioRepository repo, PasswordEncoder senhas, JwtEncoder jwt, LoginRateLimiter rateLimiter) {
+    this.repo = repo; this.senhas = senhas; this.jwt = jwt; this.rateLimiter = rateLimiter;
   }
 
   @GetMapping("/csrf") CsrfToken csrf(CsrfToken token) { return token; }
 
-  @PostMapping("/login") ResponseEntity<?> login(@RequestBody Login l) {
-    var u = repo.findByEmailIgnoreCaseAndAtivoTrue(l.email()).orElse(null);
-    if (u == null || l.senha() == null || !senhas.matches(l.senha(), u.senhaHash))
-      return ResponseEntity.status(401).body(Map.of("erro", "E-mail ou senha inválidos"));
+  @PostMapping("/login") ResponseEntity<?> login(@RequestBody(required = false) Login l, HttpServletRequest req) {
+    String ip = req.getRemoteAddr() == null ? "desconhecido" : req.getRemoteAddr();
+    long bloqueado = rateLimiter.segundosBloqueado(ip);
+    if (bloqueado > 0) {
+      return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+          .header(HttpHeaders.RETRY_AFTER, String.valueOf(bloqueado))
+          .body(Map.of("erro", "Muitas tentativas de login. Aguarde alguns minutos e tente novamente."));
+    }
+    if (l == null || l.email() == null || l.email().isBlank() || l.senha() == null || l.senha().isBlank()) {
+      return ResponseEntity.badRequest().body(Map.of("erro", "Informe e-mail e senha"));
+    }
+    var u = repo.findByEmailIgnoreCaseAndAtivoTrue(l.email().trim()).orElse(null);
+    if (u == null || !senhas.matches(l.senha(), u.senhaHash)) {
+      rateLimiter.registrarFalha(ip);
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("erro", "E-mail ou senha inválidos"));
+    }
+    rateLimiter.limpar(ip);
     var agora = Instant.now();
     var claims = JwtClaimsSet.builder().subject(u.email).issuedAt(agora)
         .expiresAt(agora.plus(Duration.ofHours(8))).build();

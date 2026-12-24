@@ -1,0 +1,23 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/fariastech}
+    username: ${DATABASE_USERNAME:fariastech}
+    password: ${DATABASE_PASSWORD:troque_esta_senha_local}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  flyway:
+    enabled: true
+
+JWT_SECRET: "${JWT_SECRET:defina-uma-chave-secreta-local-com-32-caracteres-ou-mais}"
+ADMIN_NAME: "${ADMIN_NAME:Administrador}"
+ADMIN_EMAIL: "${ADMIN_EMAIL:admin@fariastech.local}"
+ADMIN_INITIAL_PASSWORD: "${ADMIN_INITIAL_PASSWORD:TroqueEstaSenha12+}"

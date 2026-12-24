@@ -1,8 +1,9 @@
 import axios from 'axios';
-export const api = axios.create({ baseURL: '/api' });
+const baseURL = import.meta.env.VITE_API_URL || '/api';
+export const api = axios.create({ baseURL, withCredentials: true });
 api.interceptors.request.use(async (c) => {
   if (c.method !== 'get') {
-    const { data } = await axios.get('/api/auth/csrf');
+    const { data } = await axios.get(`${baseURL}/auth/csrf`, { withCredentials: true });
     c.headers[data.headerName] = data.token;
   }
   return c;

@@ -25,6 +25,10 @@ export default function Orcamentos() {
   }
   async function salvar(e) {
     e.preventDefault();
+    if (!cliente) {
+      setMsg({ tipo: 'error', texto: 'Selecione um cliente.' });
+      return;
+    }
     const form = e.target;
     const d = Object.fromEntries(new FormData(form));
     for (const k of ['polegadas', 'valorReferencia', 'maoDeObra', 'frete', 'acrescimos', 'desconto', 'garantiaDias']) d[k] = num(d[k] ?? '');
