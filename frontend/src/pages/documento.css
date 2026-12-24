@@ -1,0 +1,9 @@
+.folha{background:#fff;color:#000;max-width:210mm;margin:auto;padding:10mm;font-size:9pt;line-height:1.3}
+.folha header{display:flex;gap:12px;align-items:center}
+.folha header img{width:34mm;background:#090D14;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.folha h1{font-size:12pt;margin:0}.folha h2{font-size:10pt;margin:6px 0 2px}.folha p{margin:4px 0}.folha ol{margin:2px 0;padding-left:16px}
+.campo{display:inline-block;margin-right:14px}
+.assinaturas{display:flex;gap:12px;margin-top:28px}.assinaturas span{flex:1;border-top:1px solid #000;text-align:center}
+.canhoto{border-top:2px dashed #000;margin-top:14px;break-inside:avoid}
+@page{size:A4 portrait;margin:6mm}
+@media print{nav,.acoes{display:none!important}main{padding:0!important}body{background:#fff!important}.folha{padding:0;max-width:none}}
